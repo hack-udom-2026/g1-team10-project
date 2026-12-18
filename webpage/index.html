@@ -37,6 +37,33 @@
   </div>
   <p id="result"></p>
 
+  <h2>เพิ่ม / แก้ไขทริป</h2>
+  <form id="tripForm" class="trip-form">
+    <input id="tripName" placeholder="ชื่อทริป เช่น ไปตลาดเช้าหาดใหญ่" required>
+    <select id="tripProvince" required>
+      <option value="">— เลือกจังหวัด —</option>
+      <option>กระบี่</option>
+      <option>ชุมพร</option>
+      <option>ตรัง</option>
+      <option>นครศรีธรรมราช</option>
+      <option>นราธิวาส</option>
+      <option>ปัตตานี</option>
+      <option>พังงา</option>
+      <option>พัทลุง</option>
+      <option>ภูเก็ต</option>
+      <option>ระนอง</option>
+      <option>สงขลา</option>
+      <option>สตูล</option>
+      <option>สุราษฎร์ธานี</option>
+      <option>ยะลา</option>
+    </select>
+    <input id="tripDays" type="number" min="1" value="1" placeholder="จำนวนวัน">
+    <input id="tripPrice" type="number" min="1" placeholder="ราคาประมาณ (บาท/คน)" required>
+    <input id="tripSpots" placeholder="สถานที่ คั่นด้วย , เช่น หาดสมิหลา, เกาะยอ">
+    <button id="tripSubmit" type="submit">เพิ่มทริป</button>
+    <button id="tripCancel" type="button" hidden>ยกเลิกแก้ไข</button>
+  </form>
+
   <div id="list"></div>
 
   <footer>ราคาและข้อมูลเป็นตัวอย่างเพื่อการศึกษา อาจต่างจากของจริง</footer>
