@@ -3,11 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>การบ้านของฉัน</title>
+  <title>เที่ยวภาคใต้ตามงบ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>การบ้านของฉัน</h1>
+  <div class="hero">
+    <h1>เที่ยวภาคใต้ตามงบ</h1>
+    <button id="themeBtn" class="theme-btn">โหมดกลางคืน</button>
+  </div>
+  <h2>เลือกจังหวัด ใส่งบและจำนวนวัน แล้วกดค้นหา</h2>
+
+  <div class="budget">
+    <select id="province">
+      <option value="">— เลือกจังหวัด —</option>
+      <option>กระบี่</option>
+      <option>ชุมพร</option>
+      <option>ตรัง</option>
+      <option>นครศรีธรรมราช</option>
+      <option>นราธิวาส</option>
+      <option>ปัตตานี</option>
+      <option>พังงา</option>
+      <option>พัทลุง</option>
+      <option>ภูเก็ต</option>
+      <option>ระนอง</option>
+      <option>สงขลา</option>
+      <option>สตูล</option>
+      <option>สุราษฎร์ธานี</option>
+      <option>ยะลา</option>
+    </select>
+    <input id="budget" type="number" placeholder="งบของคุณ (บาท)" min="0">
+    <input id="days" type="number" placeholder="จำนวนวันที่มี (ว่างได้)" min="0">
+    <button id="searchBtn">ค้นหา</button>
+  </div>
+  <p id="result"></p>
+
+  <div id="list"></div>
+
+  <footer>ราคาและข้อมูลเป็นตัวอย่างเพื่อการศึกษา อาจต่างจากของจริง</footer>
 
   <script src="script.js"></script>
 </body>
