@@ -3,94 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>เที่ยวภาคใต้ตามงบ</title>
+  <meta name="description" content="เที่ยวภาคใต้ตามงบ — คัดสรรทริป สถานที่ ที่พัก และเส้นทางท่องเที่ยว 14 จังหวัดภาคใต้ พร้อมมุมลับที่คนยังไม่ค่อยรู้จัก">
+  <title>เที่ยวภาคใต้ตามงบ · Southern Luxe Travel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1A2F'/%3E%3Cpath d='M32 10 48 32 32 54 16 32Z' fill='none' stroke='%23D9BC7E' stroke-width='3'/%3E%3Cpath d='M32 22 40 32 32 42 24 32Z' fill='%23D9BC7E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Noto+Serif+Thai:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <nav class="nav">
-    <span class="nav-logo">เที่ยวภาคใต้ตามงบ</span>
-    <div class="nav-links">
-      <a href="#search">ค้นหาทริป</a>
-      <a href="#suggest">ทริปแนะนำ</a>
-      <a href="#add">เพิ่มทริป</a>
+<body class="dark">
+
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">เที่ยวภาคใต้<em>ตามงบ</em><small>SOUTHERN LUXE TRAVEL</small></span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#destinations">สถานที่เด่น</a>
+        <a href="#gems">มุมลับใต้</a>
+        <a href="#search">ค้นหาทริป</a>
+        <a href="#suggest">ทริปแนะนำ</a>
+        <a href="#add">เพิ่มทริป</a>
+      </div>
+      <div class="nav-actions">
+        <button id="themeBtn" class="theme-btn" type="button">โหมดกลางวัน</button>
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="เปิดเมนู" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
-    <button id="themeBtn" class="theme-btn">โหมดกลางคืน</button>
   </nav>
-  <section class="hero">
-    <h1>เที่ยวภาคใต้ตามงบ</h1>
-    <p class="hero-sub">เลือกจังหวัด ระบุว่าจะไปกี่วัน หรือใส่แค่งบ แล้วกดค้นหา</p>
-    <p class="hero-links"><a href="#search">เริ่มวางแผนทริปของคุณ ›</a></p>
+
+  <header class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-content container">
+      <p class="eyebrow hero-eyebrow">THE SOUTHERN ESCAPES · 14 จังหวัดของทะเลใต้</p>
+      <h1 class="hero-title">เที่ยวภาคใต้<span class="accent gold-text">ตามงบ</span></h1>
+      <p class="hero-mag">คัดสรรทริป สถานที่ ที่พัก และเส้นทางทั่วภาคใต้<br>หรูหราได้ตั้งแต่งบเริ่มต้นหลักร้อย</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="#search">เริ่มวางแผนทริป</a>
+        <a class="btn btn-ghost" href="#gems">ค้นพบมุมลับใต้</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" data-count="14">14</span><span class="stat-label">จังหวัด</span></div>
+        <div class="stat"><span class="stat-num" data-count="110" data-suffix="+">110+</span><span class="stat-label">สถานที่น่าเที่ยว</span></div>
+        <div class="stat"><span class="stat-num" data-count="56">56</span><span class="stat-label">ที่พักในเครือข่าย</span></div>
+        <div class="stat"><span class="stat-num" data-count="42">42</span><span class="stat-label">เส้นทางเดินทาง</span></div>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#destinations" aria-label="เลื่อนลง">
+      <span class="cue-mouse"><span class="cue-dot"></span></span>
+      <span class="cue-text">เลื่อนลง</span>
+    </a>
+  </header>
+
+  <section class="section section-deep" id="destinations">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">CURATED DESTINATIONS</p>
+        <h2>ปลายทางที่คัดสรรไว้แล้ว</h2>
+        <p class="section-lead">เก้าปลายทางติดทะเลที่เรามั่นใจที่สุด — ภาพจริง ข้อมูลจริงจากฐานข้อมูล และปุ่มวางแผนที่กดใช้งานได้ทันที</p>
+      </div>
+      <div id="destGrid" class="dest-grid"></div>
+      <p class="dest-note reveal">และยังมี <b>ชุมพร · พัทลุง · ปัตตานี · นราธิวาส · ยะลา</b> — ทุกจังหวัดมีข้อมูลสถานที่ ที่พัก และเส้นทางครบเหมือนกัน เพียงเลือกในช่องค้นหา</p>
+    </div>
   </section>
 
-  <div class="budget" id="search">
-    <select id="province">
-      <option value="">— ทุกจังหวัด —</option>
-      <option>กระบี่</option>
-      <option>ชุมพร</option>
-      <option>ตรัง</option>
-      <option>นครศรีธรรมราช</option>
-      <option>นราธิวาส</option>
-      <option>ปัตตานี</option>
-      <option>พังงา</option>
-      <option>พัทลุง</option>
-      <option>ภูเก็ต</option>
-      <option>ระนอง</option>
-      <option>สงขลา</option>
-      <option>สตูล</option>
-      <option>สุราษฎร์ธานี</option>
-      <option>ยะลา</option>
-    </select>
-    <input id="budget" type="number" placeholder="งบของคุณ (บาท)" min="0">
-    <input id="days" type="number" list="dayList" placeholder="ระบุจำนวนวันที่จะไป (ว่างได้)" min="1">
-    <datalist id="dayList"></datalist>
-    <button id="searchBtn">ค้นหา</button>
-  </div>
-  <p id="result"></p>
+  <section class="quote-strip" aria-label="คำคม">
+    <div class="quote-inner container reveal">
+      <p class="quote-text">“ทะเลใต้ไม่เคยทำให้ใครผิดหวัง<br><span>เพียงเลือกว่าจะเก็บความงามนั้นไว้ ด้วยงบเท่าไร”</span></p>
+    </div>
+  </section>
 
-  <h2 id="placeTitle" hidden></h2>
-  <div id="placeBox" hidden></div>
+  <section class="section" id="gems">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">THE HIDDEN SOUTH</p>
+        <h2>มุมลับที่คนยังไม่ค่อยรู้</h2>
+        <p class="section-lead">หกจุดหมายที่เราเก็บไว้ในสมุดบันทึกของกองบรรณาธิการ — เงียบ สงบ และยังไม่ค่อยมีใครเคยไป</p>
+      </div>
+      <div id="gemsGrid" class="gems-list"></div>
+    </div>
+  </section>
 
-  <h2 id="stayTitle" hidden></h2>
-  <div id="stayBox" hidden></div>
+  <section class="section section-alt" id="search">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">CURATE YOUR ESCAPE</p>
+        <h2>ออกแบบทริปในแบบของคุณ</h2>
+        <p class="section-lead">เลือกจังหวัด ใส่งบ และจำนวนวัน — ระบบจะคัดทริป สถานที่ ที่พัก และค่าเดินทาง มาเรียงให้ครบในหน้าเดียว</p>
+      </div>
+      <div class="search-panel reveal">
+        <div class="field">
+          <label for="province">เลือกจังหวัด</label>
+          <select id="province">
+            <option value="">— ทุกจังหวัด —</option>
+            <option>กระบี่</option>
+            <option>ชุมพร</option>
+            <option>ตรัง</option>
+            <option>นครศรีธรรมราช</option>
+            <option>นราธิวาส</option>
+            <option>ปัตตานี</option>
+            <option>พังงา</option>
+            <option>พัทลุง</option>
+            <option>ภูเก็ต</option>
+            <option>ระนอง</option>
+            <option>สงขลา</option>
+            <option>สตูล</option>
+            <option>สุราษฎร์ธานี</option>
+            <option>ยะลา</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="budget">งบประมาณ (บาท)</label>
+          <input id="budget" type="number" placeholder="งบของคุณ (บาท)" min="0">
+        </div>
+        <div class="field">
+          <label for="days">จำนวนวัน</label>
+          <input id="days" type="number" list="dayList" placeholder="ระบุจำนวนวันที่จะไป (ว่างได้)" min="1">
+          <datalist id="dayList"></datalist>
+        </div>
+        <button id="searchBtn" class="btn btn-gold" type="button">ค้นหา</button>
+      </div>
+      <p id="result" class="result"></p>
 
-  <h2 id="routeTitle" hidden></h2>
-  <div id="routeBox" hidden></div>
+      <h2 id="placeTitle" hidden></h2>
+      <div id="placeBox" hidden></div>
 
-  <div id="suggest">
-    <h2 id="suggestTitle" hidden>ทริปแนะนำ</h2>
-    <div id="suggestBox" hidden></div>
-  </div>
+      <h2 id="stayTitle" hidden></h2>
+      <div id="stayBox" hidden></div>
 
-  <h2 id="add">เพิ่ม / แก้ไขทริป</h2>
-  <form id="tripForm" class="trip-form">
-    <input id="tripName" placeholder="ชื่อทริป เช่น ไปตลาดเช้าหาดใหญ่" required>
-    <select id="tripProvince" required>
-      <option value="">— เลือกจังหวัด —</option>
-      <option>กระบี่</option>
-      <option>ชุมพร</option>
-      <option>ตรัง</option>
-      <option>นครศรีธรรมราช</option>
-      <option>นราธิวาส</option>
-      <option>ปัตตานี</option>
-      <option>พังงา</option>
-      <option>พัทลุง</option>
-      <option>ภูเก็ต</option>
-      <option>ระนอง</option>
-      <option>สงขลา</option>
-      <option>สตูล</option>
-      <option>สุราษฎร์ธานี</option>
-      <option>ยะลา</option>
-    </select>
-    <input id="tripDays" type="number" min="1" value="1" placeholder="จำนวนวัน">
-    <input id="tripPrice" type="number" min="1" placeholder="ราคาประมาณ (บาท/คน)" required>
-    <input id="tripSpots" placeholder="สถานที่ คั่นด้วย , เช่น หาดสมิหลา, เกาะยอ">
-    <button id="tripSubmit" type="submit">เพิ่มทริป</button>
-    <button id="tripCancel" type="button" hidden>ยกเลิกแก้ไข</button>
-  </form>
+      <h2 id="routeTitle" hidden></h2>
+      <div id="routeBox" hidden></div>
+    </div>
+  </section>
 
-  <div id="list"></div>
+  <section class="section section-suggest" id="suggest">
+    <div class="container">
+      <h2 id="suggestTitle" hidden>ทริปแนะนำ</h2>
+      <div id="suggestBox" hidden></div>
+    </div>
+  </section>
 
-  <footer>ราคาและข้อมูลเป็นตัวอย่างเพื่อการศึกษา อาจต่างจากของจริง</footer>
+  <section class="section section-alt" id="add">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">YOUR OWN COLLECTION</p>
+        <h2>สร้างทริปของคุณ</h2>
+        <p class="section-lead">บันทึกทริปในฝันเข้าคอลเลกชัน แก้ไขหรือลบได้ทุกเมื่อ ทุกทริปถูกเก็บในฐานข้อมูลจริงของเว็บไซต์</p>
+      </div>
+      <form id="tripForm" class="trip-form reveal">
+        <div class="field">
+          <label for="tripName">ชื่อทริป</label>
+          <input id="tripName" placeholder="ชื่อทริป เช่น ไปตลาดเช้าหาดใหญ่" required>
+        </div>
+        <div class="field">
+          <label for="tripProvince">จังหวัด</label>
+          <select id="tripProvince" required>
+            <option value="">— เลือกจังหวัด —</option>
+            <option>กระบี่</option>
+            <option>ชุมพร</option>
+            <option>ตรัง</option>
+            <option>นครศรีธรรมราช</option>
+            <option>นราธิวาส</option>
+            <option>ปัตตานี</option>
+            <option>พังงา</option>
+            <option>พัทลุง</option>
+            <option>ภูเก็ต</option>
+            <option>ระนอง</option>
+            <option>สงขลา</option>
+            <option>สตูล</option>
+            <option>สุราษฎร์ธานี</option>
+            <option>ยะลา</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tripDays">จำนวนวัน</label>
+          <input id="tripDays" type="number" min="1" value="1" placeholder="จำนวนวัน">
+        </div>
+        <div class="field">
+          <label for="tripPrice">ราคาประมาณ (บาท/คน)</label>
+          <input id="tripPrice" type="number" min="1" placeholder="ราคาประมาณ (บาท/คน)" required>
+        </div>
+        <div class="field field-wide">
+          <label for="tripSpots">สถานที่ (คั่นด้วย ,)</label>
+          <input id="tripSpots" placeholder="สถานที่ คั่นด้วย , เช่น หาดสมิหลา, เกาะยอ">
+        </div>
+        <div class="form-actions">
+          <button id="tripSubmit" class="btn btn-gold" type="submit">เพิ่มทริป</button>
+          <button id="tripCancel" class="btn btn-ghost" type="button" hidden>ยกเลิกแก้ไข</button>
+        </div>
+      </form>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark big" aria-hidden="true"></span>
+        <p class="footer-title">เที่ยวภาคใต้<em>ตามงบ</em></p>
+        <p class="footer-en">SOUTHERN LUXE TRAVEL · THAILAND</p>
+      </div>
+      <nav class="footer-links" aria-label="เมนูล่างหน้า">
+        <a href="#destinations">สถานที่เด่น</a>
+        <a href="#gems">มุมลับใต้</a>
+        <a href="#search">ค้นหาทริป</a>
+        <a href="#suggest">ทริปแนะนำ</a>
+        <a href="#add">เพิ่มทริป</a>
+      </nav>
+    </div>
+    <div class="container footer-note">
+      <p>ราคาและข้อมูลเป็นตัวอย่างเพื่อการศึกษา อาจต่างจากของจริง</p>
+      <p>© 2026 เที่ยวภาคใต้ตามงบ</p>
+    </div>
+  </footer>
+
+  <button id="toTop" class="to-top" type="button" aria-label="กลับขึ้นด้านบน"></button>
 
   <script src="script.js"></script>
 </body>

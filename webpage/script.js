@@ -1,5 +1,3 @@
-// JavaScript: สิ่งที่เกิดขึ้นตอนกด
-
 const trips = [];
 
 const budgetBox = document.getElementById("budget");
@@ -15,6 +13,13 @@ const stayTitle = document.getElementById("stayTitle");
 const stayBox = document.getElementById("stayBox");
 const routeTitle = document.getElementById("routeTitle");
 const routeBox = document.getElementById("routeBox");
+
+const navbar = document.getElementById("navbar");
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+const toTopBtn = document.getElementById("toTop");
+const destGrid = document.getElementById("destGrid");
+const gemsGrid = document.getElementById("gemsGrid");
 
 function daysText(days) {
   return days === 1 ? "1 วัน" : `${days} วัน ${days - 1} คืน`;
@@ -632,12 +637,271 @@ function loadSuggest() {
 
 cancelBtn.addEventListener("click", resetForm);
 
-show();
-loadTrips();
-loadSuggest();
+const photoBase = "https://images.unsplash.com/";
+
+function photo(id, w) {
+  return `${photoBase}${id}?auto=format&fit=crop&w=${w}&q=70`;
+}
+
+const destinations = [
+  {
+    province: "ภูเก็ต",
+    en: "PHUKET",
+    tag: "ANDAMAN PEARL",
+    img: "photo-1571896349842-33c89424de2d",
+    desc: "หาดทรายระดับโลก เมืองเก่าสไตล์โคโลเนียล และครัวริมทะเลที่ราคาเป็นมิตรกว่าที่คิด เที่ยวหรูหราได้โดยไม่ต้องเปลืองงบ",
+    hl: ["หาดกะตะ–กะรน", "เมืองเก่าภูเก็ต", "แหลมพรหมเทพ"],
+  },
+  {
+    province: "กระบี่",
+    en: "KRABI",
+    tag: "LIMESTONE REALM",
+    img: "photo-1552465011-b4e21bf6e79a",
+    desc: "เมืองหินปูนและทะเลใสสีมรกต อ่าวไร่เลย์ เกาะพีพี และบ่อน้ำพุร้อนธรรมชาติ เหมาะทั้งผู้รักผจญภัยและความสงบ",
+    hl: ["อ่าวไร่เลย์", "เกาะพีพี", "บ่อน้ำพุร้อนคลองถ้ำ"],
+  },
+  {
+    province: "พังงา",
+    en: "PHANG NGA",
+    tag: "BAY OF MANGROVES",
+    img: "photo-1528181304800-259b08848526",
+    desc: "ล่องเรือหางยาวทะลุป่าชายเลนสู่เขาพิงกันและเกาะยาว พร้อมสวรรค์ดำน้ำอย่างหมู่เกาะสิมิลันในฤดูกาล",
+    hl: ["อ่าวพังงา", "เขาพิงกัน", "หมู่เกาะสิมิลัน"],
+  },
+  {
+    province: "ตรัง",
+    en: "TRANG",
+    tag: "THE QUIET ANDAMAN",
+    img: "photo-1519046904884-53103b34b206",
+    desc: "เมืองเก่ากันตัง เกาะมุกถ้ำมรกต และหาดที่เงียบกว่าเพื่อนบ้าน เลือกได้ทั้งแบบพรีเมียมและแบบประหยัด",
+    hl: ["ถ้ำมรกตเกาะมุก", "เกาะกระดาน", "ย่านเมืองเก่ากันตัง"],
+  },
+  {
+    province: "สตูล",
+    en: "SATUN",
+    tag: "THAI MALDIVES",
+    img: "photo-1540541338287-41700207dee6",
+    desc: "เกาะหลีเป๊ะทรายขาวละเอียดนวล ทะเลสีมรกต และบรรยากาศสโมสรชายหาดที่สงบสุดขอบน่านน้ำไทย",
+    hl: ["เกาะหลีเป๊ะ", "อาดัง–ราวี", "หาดปากบารา"],
+  },
+  {
+    province: "สุราษฎร์ธานี",
+    en: "SURAT THANI",
+    tag: "GULF OF ISLES",
+    img: "photo-1520250497591-112f2f40a3f4",
+    desc: "สมุยหรูครบ พะงันผูกพันศิลปะ และเกาะเต่าจุดดำน้ำอันดับต้น ๆ ของโลก — อ่าวไทยที่มีทุกระดับงบ",
+    hl: ["หาดเฉวง", "หินตา–หินยา", "หมู่เกาะอ่างทอง"],
+  },
+  {
+    province: "สงขลา",
+    en: "SONGKHLA",
+    tag: "TWIN-CULTURE PORT",
+    img: "photo-1501785888041-af3ef285b470",
+    desc: "เมืองเก่าสีพาสเทล หาดสมิหลา และเกาะยอ ปิดท้ายด้วยความอร่อยแบบหาดใหญ่ที่ใคร ๆ กล่าวขวัญ",
+    hl: ["หาดสมิหลา", "เมืองเก่าสงขลา", "เกาะยอ"],
+  },
+  {
+    province: "ระนอง",
+    en: "RANONG",
+    tag: "MIST & HOTSPRING",
+    img: "photo-1573843981267-be1999ff37cd",
+    desc: "เมืองฝนหมอกสุดแหลมอันดามัน น้ำพุร้อนธรรมชาติ และหมู่เกาะกำที่ยังคงความบริสุทธิ์เกินกว่าจะพรรณนา",
+    hl: ["เกาะกำ", "บ่อน้ำพุร้อนระนอง", "แหลมงอบ"],
+  },
+  {
+    province: "นครศรีธรรมราช",
+    en: "NAKHON SI THAMMARAT",
+    tag: "ANCIENT KINGDOM",
+    img: "photo-1508264165352-258db2c8b59b",
+    desc: "พระบรมธาตุพันปีบนเส้นทางประวัติศาสตร์สายใต้ ก่อนล่องสู่หาดขนอมและยอดเขาหลวงเหนือเมฆทะเล",
+    hl: ["วัดพระมหาธาตุ", "หาดขนอม", "อุทยานเขาหลวง"],
+  },
+];
+
+function spotCount(provinceName) {
+  const province = places.find((p) => p.name === provinceName);
+  return province ? province.spots.length : 0;
+}
+
+function renderDest() {
+  let html = "";
+  let count = 0;
+  for (const d of destinations) {
+    count++;
+    const chips = d.hl.map((h) => `<li>${h}</li>`).join("");
+    html += `<article class="dest-card reveal" style="transition-delay: ${count * 70}ms">
+      <div class="dest-media">
+        <img src="${photo(d.img, 900)}" alt="${d.province}" loading="lazy" onerror="this.remove()">
+        <span class="dest-tag">${d.tag}</span>
+      </div>
+      <div class="dest-body">
+        <h3 class="dest-title">${d.province}<span>${d.en}</span></h3>
+        <p class="dest-desc">${d.desc}</p>
+        <ul class="dest-hl">${chips}</ul>
+        <div class="dest-foot">
+          <span class="dest-count">${spotCount(d.province)} แห่งน่าไปในจังหวัดนี้</span>
+          <button class="dest-btn" type="button" data-province="${d.province}">วางแผนทริปนี้</button>
+        </div>
+      </div>
+    </article>`;
+  }
+  destGrid.innerHTML = html;
+}
+
+destGrid.addEventListener("click", (e) => {
+  const btn = e.target.closest(".dest-btn");
+  if (!btn) return;
+  const provinceName = btn.dataset.province;
+  const exists = [...provinceBox.options].some((o) => o.value === provinceName);
+  if (!exists) return;
+  provinceBox.value = provinceName;
+  show();
+  document.getElementById("search").scrollIntoView({ behavior: "smooth" });
+});
+
+const gems = [
+  {
+    name: "ถ้ำมรกต เกาะมุก",
+    province: "ตรัง",
+    img: "photo-1518495973542-4542c06a5843",
+    hook: "ว่ายน้ำลัดอุโมงค์มืดราว 80 เมตร แล้วโผล่สู่ลากูนลับกลางเกาะ แสงสีมรกตซึมลงมาจากเพดานถ้ำเหมือนโรงละครใต้หิน — ประสบการณ์ที่นิตยสารท่องเที่ยวทั่วโลกพูดถึง แต่คนไทยยังไปเองน้อยมาก",
+  },
+  {
+    name: "ทะเลน้อย",
+    province: "พัทลุง",
+    img: "photo-1476514525535-07fb3b4ae5f1",
+    hook: "ทะเลสาบน้ำจืดใหญ่ที่สุดของไทย พายเรือผักไผ่ลัดแอ่งบัวหลวง ยามเช้าหมอกบาง ๆ และฝูงนกนางนวลนับหมื่นบินปกคลุมฟ้า ช่างเป็นภาพถ่ายมืออาชีพแม้แต่กล้องมือสมัครเล่น",
+  },
+  {
+    name: "ยอดเขาหลวง",
+    province: "นครศรีธรรมราช",
+    img: "photo-1500530855697-b586d89ba3ee",
+    hook: "ดินแดนเมฆทะเลสูง 1,835 เมตร เดินป่าร่มเย็นผ่านมอสและกล้วยไม้ป่า อากาศหนาวถึงระดับ 10 องศา — ไฮไลต์แบบ “หนาวในเมืองไทย” ที่คนส่วนใหญ่ยังไม่เคยลอง",
+  },
+  {
+    name: "เกาะกำ–เกาะกัง",
+    province: "ระนอง",
+    img: "photo-1441974231531-c6227db76b6e",
+    hook: "หมู่เกาะเงียบริมอันดามัน ป่าดิบชื้นคลุมถึงชายหาด มีที่พักเพียงไม่กี่หลัง บางคืนเต่าทะเลขึ้นวางไข่ และนกอพยพมาเยือนมากกว่านักท่องเที่ยว",
+  },
+  {
+    name: "เมืองเบตง",
+    province: "ยะลา",
+    img: "photo-1470071459604-3b5ec3a7fe05",
+    hook: "เมืองหนาวไกลสุดเส้นแดนใต้ อุโมงค์ดอกซากุระกลางเมือง หอนาฬิกาเบตงที่ใหญ่ที่สุดในไทย และกลิ่นกาแฟโบราณหอมฟุ้งท่ามกลางไอหมอกยามเช้า",
+  },
+  {
+    name: "หมู่เกาะชุมพร",
+    province: "ชุมพร",
+    img: "photo-1559339352-11d035aa65de",
+    hook: "แนวปะการังน้ำตื้นที่สมบูรณ์สุดของอ่าวไทย เกาะลางกากาว น้ำตกเหวน้ำเย็นกลางป่าดิบ และหาดที่เก้าอี้ยังมากกว่าคน — แหล่งดำน้ำลับของนักเดินทางตัวจริง",
+  },
+];
+
+function renderGems() {
+  let html = "";
+  let count = 0;
+  for (const g of gems) {
+    count++;
+    html += `<div class="gem-row reveal" style="transition-delay: ${(count % 2) * 120}ms">
+      <div class="gem-media">
+        <img src="${photo(g.img, 1000)}" alt="${g.name}" loading="lazy" onerror="this.remove()">
+        <span class="gem-badge">${g.province}</span>
+      </div>
+      <div class="gem-body">
+        <span class="gem-no">NO. ${String(count).padStart(2, "0")}</span>
+        <h3 class="gem-title">${g.name}</h3>
+        <p class="gem-desc">${g.hook}</p>
+        <a class="gem-link" href="https://www.google.com/search?q=${encodeURIComponent(g.name)}" target="_blank" rel="noopener">สำรวจที่นี่บน Google</a>
+      </div>
+    </div>`;
+  }
+  gemsGrid.innerHTML = html;
+}
+
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        el.classList.add("visible");
+        window.setTimeout(() => {
+          el.classList.remove("reveal", "visible");
+          el.style.transitionDelay = "";
+        }, 1000);
+        revealObserver.unobserve(entry.target);
+      }
+    }
+  },
+  { threshold: 0.12, rootMargin: "0px 0px -36px 0px" }
+);
+
+function watchReveals() {
+  document.querySelectorAll(".reveal:not(.visible)").forEach((el) => revealObserver.observe(el));
+}
+
+function runCounter(el) {
+  const target = Number(el.dataset.count) || 0;
+  const suffix = el.dataset.suffix || "";
+  const start = performance.now();
+  const duration = 1600;
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * eased).toLocaleString("th-TH") + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+const counterObserver = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        runCounter(entry.target);
+        counterObserver.unobserve(entry.target);
+      }
+    }
+  },
+  { threshold: 0.5 }
+);
+
+document.querySelectorAll("[data-count]").forEach((el) => counterObserver.observe(el));
+
+function onScroll() {
+  const y = window.scrollY;
+  navbar.classList.toggle("scrolled", y > 40);
+  toTopBtn.classList.toggle("show", y > 620);
+}
+
+window.addEventListener("scroll", onScroll, { passive: true });
+
+toTopBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+menuBtn.addEventListener("click", () => {
+  const open = document.body.classList.toggle("menu-open");
+  menuBtn.setAttribute("aria-expanded", String(open));
+});
+
+navLinks.addEventListener("click", (e) => {
+  if (e.target.closest("a")) {
+    document.body.classList.remove("menu-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+});
 
 const themeBtn = document.getElementById("themeBtn");
 themeBtn.addEventListener("click", () => {
   const dark = document.body.classList.toggle("dark");
   themeBtn.textContent = dark ? "โหมดกลางวัน" : "โหมดกลางคืน";
 });
+
+renderDest();
+renderGems();
+watchReveals();
+onScroll();
+show();
+loadTrips();
+loadSuggest();
