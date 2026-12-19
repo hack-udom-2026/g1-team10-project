@@ -4,11 +4,36 @@ const trips = [];
 
 const budgetBox = document.getElementById("budget");
 const daysBox = document.getElementById("days");
+const dayList = document.getElementById("dayList");
 const provinceBox = document.getElementById("province");
 const resultBox = document.getElementById("result");
+const placeTitle = document.getElementById("placeTitle");
+const placeBox = document.getElementById("placeBox");
+const suggestTitle = document.getElementById("suggestTitle");
+const suggestBox = document.getElementById("suggestBox");
+const stayTitle = document.getElementById("stayTitle");
+const stayBox = document.getElementById("stayBox");
+const routeTitle = document.getElementById("routeTitle");
+const routeBox = document.getElementById("routeBox");
 
 function daysText(days) {
   return days === 1 ? "1 วัน" : `${days} วัน ${days - 1} คืน`;
+}
+
+function updateDayOptions() {
+  const budget = Math.max(0, Number(budgetBox.value) || 0);
+  let pool = trips;
+  if (budget > 0) pool = trips.filter((t) => t.price <= budget);
+  const seen = [];
+  for (const trip of pool) {
+    if (!seen.includes(trip.days)) seen.push(trip.days);
+  }
+  seen.sort((a, b) => a - b);
+  let html = "";
+  for (const d of seen) {
+    html += `<option value="${d}">${daysText(d)}</option>`;
+  }
+  dayList.innerHTML = html;
 }
 
 function detailHtml(trip) {
@@ -26,24 +51,20 @@ function detailHtml(trip) {
   }
   if (costs === "") costs = `<tr><td>ยังไม่มีข้อมูลค่าใช้จ่าย</td><td>-</td></tr>`;
   costs += `<tr><td><b>รวมต่อคน</b></td><td><b>${total.toLocaleString("th-TH")} บาท</b></td></tr>`;
-  let stayList = "";
-  for (const stay of stays) {
-    if (stay.province !== trip.province) continue;
-    stayList += `<li>${stay.name} · ${stay.area} · ประมาณ ${stay.price.toLocaleString("th-TH")} บาท/คืน</li>`;
-  }
-  if (stayList === "") stayList = "<li>ยังไม่มีที่พักแนะนำในจังหวัดนี้</li>";
-  let placeList = "";
-  for (const province of places) {
-    if (province.name !== trip.province) continue;
-    for (const spot of province.spots) {
-      placeList += `<li><a href="https://www.google.com/search?q=${encodeURIComponent(spot)}" target="_blank" rel="noopener">${spot}</a></li>`;
+  let staySection = "";
+  if (trip.days > 1) {
+    let stayList = "";
+    for (const stay of stays) {
+      if (stay.province !== trip.province) continue;
+      stayList += `<li>${stay.name} · ${stay.area} · เช็คอิน ${stay.checkin} เช็คเอาท์ ${stay.checkout} · ประมาณ ${stay.price.toLocaleString("th-TH")} บาท/คืน</li>`;
     }
+    if (stayList === "") stayList = "<li>ยังไม่มีที่พักแนะนำในจังหวัดนี้</li>";
+    staySection = `<h4>ที่พักแนะนำในจังหวัด${trip.province}</h4><ul>${stayList}</ul>`;
   }
-  if (placeList === "") placeList = "<li>ยังไม่มีข้อมูลสถานที่ในจังหวัดนี้</li>";
   return `<h4>ตารางเที่ยว</h4><table>${plan}</table>
           <h4>ค่าใช้จ่ายแยกหมวด (ต่อคน)</h4><table>${costs}</table>
-          <h4>สถานที่ท่องเที่ยวในจังหวัด${trip.province}</h4><ul>${placeList}</ul>
-          <h4>ที่พักแนะนำในจังหวัด${trip.province}</h4><ul>${stayList}</ul>`;
+          <h4>สถานที่ท่องเที่ยวในจังหวัด${trip.province}</h4>${placeTableHtml(trip.province)}
+          ${staySection}`;
 }
 
 function toggleDetail(btn) {
@@ -53,20 +74,21 @@ function toggleDetail(btn) {
 }
 
 function show() {
+  renderPlaces();
+  renderStays();
+  renderRoutes();
   const budget = Math.max(0, Number(budgetBox.value) || 0);
-  const days = Number(daysBox.value);
   const province = provinceBox.value;
-  if (province === "") {
+  if (province === "" && budget === 0) {
     document.getElementById("list").innerHTML = "";
-    resultBox.textContent = "เลือกจังหวัดด้านบนก่อน แล้วทริปกับรายละเอียดจะขึ้นมาเอง";
+    resultBox.textContent = "เลือกจังหวัด หรือใส่งบ แล้วกดค้นหา";
     return;
   }
   let html = "";
   let count = 0;
   for (const trip of trips) {
-    if (trip.province !== province) continue;
+    if (province !== "" && trip.province !== province) continue;
     if (budget > 0 && trip.price > budget) continue;
-    if (days > 0 && trip.days > days) continue;
     count++;
     const spotText = (trip.spots || [])
       .map((spot) => `<a href="https://www.google.com/search?q=${encodeURIComponent(spot)}" target="_blank" rel="noopener">${spot}</a>`)
@@ -84,12 +106,12 @@ function show() {
     </div>`;
   }
   document.getElementById("list").innerHTML = html;
+  const provinceText = province === "" ? "ทุกจังหวัด" : `จังหวัด${province}`;
   const budgetText = budget > 0 ? `งบไม่เกิน ${budget.toLocaleString("th-TH")} บาท` : "ทุกงบ";
-  const daysText2 = days > 0 ? `มีเวลาไม่เกิน ${days} วัน` : "ทุกจำนวนวัน";
   if (count === 0) {
-    resultBox.textContent = `จังหวัด${province}ยังไม่มีทริปที่ตรงกับงบหรือจำนวนวัน ลองแก้ตัวเลขดู`;
+    resultBox.textContent = `${provinceText}ยังไม่มีทริปที่ตรงกับงบ ลองแก้ตัวเลขดู`;
   } else {
-    resultBox.textContent = `จังหวัด${province} · ${budgetText} · ${daysText2} เจอ ${count} ทริป`;
+    resultBox.textContent = `${provinceText} · ${budgetText} · เจอ ${count} ทริป`;
   }
 }
 
@@ -97,58 +119,400 @@ document.getElementById("searchBtn").addEventListener("click", show);
 budgetBox.addEventListener("keydown", (e) => {
   if (e.key === "Enter") show();
 });
+budgetBox.addEventListener("input", updateDayOptions);
 daysBox.addEventListener("keydown", (e) => {
   if (e.key === "Enter") show();
 });
+daysBox.addEventListener("change", show);
 provinceBox.addEventListener("change", show);
 
 const stays = [
-  { name: "โฮมสเตย์ริมบึงหยงหลำ", province: "ยะลา", area: "อ.เมือง", type: "โฮมสเตย์", price: 600 },
-  { name: "โรงแรมใจกลางเมืองเบตง", province: "ยะลา", area: "อ.เบตง", type: "โรงแรม", price: 900 },
-  { name: "โรงแรมใกล้วัดพระมหาธาตุ", province: "นครศรีธรรมราช", area: "อ.เมือง", type: "โรงแรม", price: 700 },
-  { name: "รีสอร์ตหาดขนอม", province: "นครศรีธรรมราช", area: "อ.ขนอม", type: "รีสอร์ต", price: 1200 },
-  { name: "โฮมสเตย์ทะเลน้อย", province: "พัทลุง", area: "อ.ควนขนุน", type: "โฮมสเตย์", price: 500 },
-  { name: "โรงแรมตลาดเมืองพัทลุง", province: "พัทลุง", area: "อ.เมือง", type: "โรงแรม", price: 600 },
-  { name: "โรงแรมริมหาดสมิหลา", province: "สงขลา", area: "อ.เมือง", type: "โรงแรม", price: 1200 },
-  { name: "โฮมสเตย์เกาะยอ", province: "สงขลา", area: "เกาะยอ", type: "โฮมสเตย์", price: 800 },
-  { name: "รีสอร์ตบ่อน้ำพุร้อน", province: "ระนอง", area: "อ.เมือง", type: "รีสอร์ต", price: 1000 },
-  { name: "โฮมสเตย์เกาะกำ", province: "ระนอง", area: "เกาะกำ", type: "โฮมสเตย์", price: 700 },
-  { name: "รีสอร์ตหาดทุ่งวัวแล่น", province: "ชุมพร", area: "หาดทุ่งวัวแล่น", type: "รีสอร์ต", price: 900 },
-  { name: "โฮมสเตย์ใกล้ตัวเมืองชุมพร", province: "ชุมพร", area: "อ.เมือง", type: "โฮมสเตย์", price: 500 },
-  { name: "รีสอร์ตหาดปากเมนง", province: "ตรัง", area: "หาดปากเมนง", type: "รีสอร์ต", price: 1000 },
-  { name: "โรงแรมตัวเมืองตรัง", province: "ตรัง", area: "อ.เมือง", type: "โรงแรม", price: 700 },
-  { name: "โรงแรมหาดป่าตอง", province: "ภูเก็ต", area: "หาดป่าตอง", type: "โรงแรม", price: 2000 },
-  { name: "โฮสเทลเมืองเก่าภูเก็ต", province: "ภูเก็ต", area: "เมืองเก่าภูเก็ต", type: "โฮสเทล", price: 700 },
-  { name: "รีสอร์ตเกาะยาว", province: "พังงา", area: "เกาะยาว", type: "รีสอร์ต", price: 1800 },
-  { name: "โฮมสเตย์อ่าวพังงา", province: "พังงา", area: "อ.เมือง", type: "โฮมสเตย์", price: 800 },
-  { name: "โรงแรมอ่าวนาง", province: "กระบี่", area: "อ.เมือง", type: "โรงแรม", price: 1500 },
-  { name: "รีสอร์ตอ่าวไร่เลย์", province: "กระบี่", area: "อ่าวไร่เลย์", type: "รีสอร์ต", price: 2000 },
-  { name: "รีสอร์ตหาดเฉวง", province: "สุราษฎร์ธานี", area: "เกาะสมุย", type: "รีสอร์ต", price: 2500 },
-  { name: "โฮสเทลเกาะพะงัน", province: "สุราษฎร์ธานี", area: "เกาะพะงัน", type: "โฮสเทล", price: 800 },
-  { name: "รีสอร์ตเกาะหลีเป๊ะ", province: "สตูล", area: "เกาะหลีเป๊ะ", type: "รีสอร์ต", price: 2500 },
-  { name: "โฮมสเตย์ท่าเรือปากบารา", province: "สตูล", area: "ท่าเรือปากบารา", type: "โฮมสเตย์", price: 900 },
-  { name: "โฮมสเตย์ริมหาดตานี", province: "ปัตตานี", area: "หาดตานี", type: "โฮมสเตย์", price: 600 },
-  { name: "โรงแรมตัวเมืองปัตตานี", province: "ปัตตานี", area: "อ.เมือง", type: "โรงแรม", price: 700 },
-  { name: "โรงแรมใกล้หาดนราธิวาส", province: "นราธิวาส", area: "อ.เมือง", type: "โรงแรม", price: 800 },
-  { name: "โฮมสเตย์บ้านตากใบ", province: "นราธิวาส", area: "อ.ตากใบ", type: "โฮมสเตย์", price: 600 },
+  { name: "โฮมสเตย์ริมบึงหยงหลำ", province: "ยะลา", area: "อ.เมือง", type: "โฮมสเตย์", price: 600, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมใจกลางเมืองเบตง", province: "ยะลา", area: "อ.เบตง", type: "โรงแรม", price: 900, checkin: "14:00", checkout: "12:00" },
+  { name: "โรงแรมใกล้วัดพระมหาธาตุ", province: "นครศรีธรรมราช", area: "อ.เมือง", type: "โรงแรม", price: 700, checkin: "14:00", checkout: "12:00" },
+  { name: "รีสอร์ตหาดขนอม", province: "นครศรีธรรมราช", area: "อ.ขนอม", type: "รีสอร์ต", price: 1200, checkin: "15:00", checkout: "12:00" },
+  { name: "โฮมสเตย์ทะเลน้อย", province: "พัทลุง", area: "อ.ควนขนุน", type: "โฮมสเตย์", price: 500, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมตลาดเมืองพัทลุง", province: "พัทลุง", area: "อ.เมือง", type: "โรงแรม", price: 600, checkin: "14:00", checkout: "12:00" },
+  { name: "โรงแรมริมหาดสมิหลา", province: "สงขลา", area: "อ.เมือง", type: "โรงแรม", price: 1200, checkin: "14:00", checkout: "12:00" },
+  { name: "โฮมสเตย์เกาะยอ", province: "สงขลา", area: "เกาะยอ", type: "โฮมสเตย์", price: 800, checkin: "13:00", checkout: "11:00" },
+  { name: "รีสอร์ตบ่อน้ำพุร้อน", province: "ระนอง", area: "อ.เมือง", type: "รีสอร์ต", price: 1000, checkin: "15:00", checkout: "12:00" },
+  { name: "โฮมสเตย์เกาะกำ", province: "ระนอง", area: "เกาะกำ", type: "โฮมสเตย์", price: 700, checkin: "13:00", checkout: "11:00" },
+  { name: "รีสอร์ตหาดทุ่งวัวแล่น", province: "ชุมพร", area: "หาดทุ่งวัวแล่น", type: "รีสอร์ต", price: 900, checkin: "15:00", checkout: "12:00" },
+  { name: "โฮมสเตย์ใกล้ตัวเมืองชุมพร", province: "ชุมพร", area: "อ.เมือง", type: "โฮมสเตย์", price: 500, checkin: "13:00", checkout: "11:00" },
+  { name: "รีสอร์ตหาดปากเมนง", province: "ตรัง", area: "หาดปากเมนง", type: "รีสอร์ต", price: 1000, checkin: "15:00", checkout: "12:00" },
+  { name: "โรงแรมตัวเมืองตรัง", province: "ตรัง", area: "อ.เมือง", type: "โรงแรม", price: 700, checkin: "14:00", checkout: "12:00" },
+  { name: "โรงแรมหาดป่าตอง", province: "ภูเก็ต", area: "หาดป่าตอง", type: "โรงแรม", price: 2000, checkin: "14:00", checkout: "12:00" },
+  { name: "โฮสเทลเมืองเก่าภูเก็ต", province: "ภูเก็ต", area: "เมืองเก่าภูเก็ต", type: "โฮสเทล", price: 700, checkin: "ตลอด 24 ชม.", checkout: "12:00" },
+  { name: "รีสอร์ตเกาะยาว", province: "พังงา", area: "เกาะยาว", type: "รีสอร์ต", price: 1800, checkin: "15:00", checkout: "12:00" },
+  { name: "โฮมสเตย์อ่าวพังงา", province: "พังงา", area: "อ.เมือง", type: "โฮมสเตย์", price: 800, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมอ่าวนาง", province: "กระบี่", area: "อ.เมือง", type: "โรงแรม", price: 1500, checkin: "14:00", checkout: "12:00" },
+  { name: "รีสอร์ตอ่าวไร่เลย์", province: "กระบี่", area: "อ่าวไร่เลย์", type: "รีสอร์ต", price: 2000, checkin: "15:00", checkout: "12:00" },
+  { name: "รีสอร์ตหาดเฉวง", province: "สุราษฎร์ธานี", area: "เกาะสมุย", type: "รีสอร์ต", price: 2500, checkin: "15:00", checkout: "12:00" },
+  { name: "โฮสเทลเกาะพะงัน", province: "สุราษฎร์ธานี", area: "เกาะพะงัน", type: "โฮสเทล", price: 800, checkin: "ตลอด 24 ชม.", checkout: "12:00" },
+  { name: "รีสอร์ตเกาะหลีเป๊ะ", province: "สตูล", area: "เกาะหลีเป๊ะ", type: "รีสอร์ต", price: 2500, checkin: "15:00", checkout: "12:00" },
+  { name: "โฮมสเตย์ท่าเรือปากบารา", province: "สตูล", area: "ท่าเรือปากบารา", type: "โฮมสเตย์", price: 900, checkin: "13:00", checkout: "11:00" },
+  { name: "โฮมสเตย์ริมหาดตานี", province: "ปัตตานี", area: "หาดตานี", type: "โฮมสเตย์", price: 600, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมตัวเมืองปัตตานี", province: "ปัตตานี", area: "อ.เมือง", type: "โรงแรม", price: 700, checkin: "14:00", checkout: "12:00" },
+  { name: "โรงแรมใกล้หาดนราธิวาส", province: "นราธิวาส", area: "อ.เมือง", type: "โรงแรม", price: 800, checkin: "14:00", checkout: "12:00" },
+  { name: "โฮมสเตย์บ้านตากใบ", province: "นราธิวาส", area: "อ.ตากใบ", type: "โฮมสเตย์", price: 600, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมริมสวนสาธารณะ", province: "ยะลา", area: "อ.เมือง", type: "โรงแรม", price: 800, checkin: "14:00", checkout: "12:00" },
+  { name: "โฮมสเตย์เชิงเขาเบตง", province: "ยะลา", area: "อ.เบตง", type: "โฮมสเตย์", price: 700, checkin: "13:00", checkout: "11:00" },
+  { name: "โฮสเทลใกล้สถานีรถไฟ", province: "นครศรีธรรมราช", area: "อ.เมือง", type: "โฮสเทล", price: 450, checkin: "ตลอด 24 ชม.", checkout: "12:00" },
+  { name: "รีสอร์ตเชิงเขาหลวง", province: "นครศรีธรรมราช", area: "อ.ลานสกา", type: "รีสอร์ต", price: 1100, checkin: "15:00", checkout: "12:00" },
+  { name: "บ้านพักวิวทะเลน้อย", province: "พัทลุง", area: "อ.ควนขนุน", type: "โฮมสเตย์", price: 650, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมใกล้สถานีขนส่งพัทลุง", province: "พัทลุง", area: "อ.เมือง", type: "โรงแรม", price: 550, checkin: "14:00", checkout: "12:00" },
+  { name: "โฮสเทลย่านเมืองเก่า", province: "สงขลา", area: "อ.เมือง", type: "โฮสเทล", price: 500, checkin: "ตลอด 24 ชม.", checkout: "12:00" },
+  { name: "รีสอร์ตชายหาดแหลมสมิหลา", province: "สงขลา", area: "อ.สิงหนคร", type: "รีสอร์ต", price: 1400, checkin: "15:00", checkout: "12:00" },
+  { name: "โรงแรมริมน้ำระนอง", province: "ระนอง", area: "อ.เมือง", type: "โรงแรม", price: 850, checkin: "14:00", checkout: "12:00" },
+  { name: "บ้านพักเชิงเขาอุทยาน", province: "ระนอง", area: "อ.เมือง", type: "โฮมสเตย์", price: 600, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมใกล้สถานีชุมพร", province: "ชุมพร", area: "อ.เมือง", type: "โรงแรม", price: 600, checkin: "14:00", checkout: "12:00" },
+  { name: "บ้านพักริมหาดไร่เสมา", province: "ชุมพร", area: "หาดไร่เสมา", type: "โฮมสเตย์", price: 700, checkin: "13:00", checkout: "11:00" },
+  { name: "โฮสเทลกลางเมืองตรัง", province: "ตรัง", area: "อ.เมือง", type: "โฮสเทล", price: 450, checkin: "ตลอด 24 ชม.", checkout: "12:00" },
+  { name: "รีสอร์ตเกาะมุก", province: "ตรัง", area: "เกาะมุก", type: "รีสอร์ต", price: 1300, checkin: "15:00", checkout: "12:00" },
+  { name: "รีสอร์ตหาดกะตะ", province: "ภูเก็ต", area: "หาดกะตะ", type: "รีสอร์ต", price: 1600, checkin: "15:00", checkout: "12:00" },
+  { name: "โรงแรมใกล้สนามบินภูเก็ต", province: "ภูเก็ต", area: "ใกล้สนามบิน", type: "โรงแรม", price: 1000, checkin: "14:00", checkout: "12:00" },
+  { name: "โรงแรมเมืองพังงา", province: "พังงา", area: "อ.เมือง", type: "โรงแรม", price: 700, checkin: "14:00", checkout: "12:00" },
+  { name: "บ้านพักเชิงเขาสะพานสารสิน", province: "พังงา", area: "อ.ทับปุด", type: "โฮมสเตย์", price: 600, checkin: "13:00", checkout: "11:00" },
+  { name: "โฮสเทลอ่าวนาง", province: "กระบี่", area: "อ.เมือง", type: "โฮสเทล", price: 500, checkin: "ตลอด 24 ชม.", checkout: "12:00" },
+  { name: "รีสอร์ตหาดคลองม่วง", province: "กระบี่", area: "หาดคลองม่วง", type: "รีสอร์ต", price: 1200, checkin: "15:00", checkout: "12:00" },
+  { name: "โรงแรมใกล้สถานีรถไฟสุราษฎร์ธานี", province: "สุราษฎร์ธานี", area: "อ.เมือง", type: "โรงแรม", price: 700, checkin: "14:00", checkout: "12:00" },
+  { name: "รีสอร์ตหาดละไม", province: "สุราษฎร์ธานี", area: "เกาะสมุย", type: "รีสอร์ต", price: 1800, checkin: "15:00", checkout: "12:00" },
+  { name: "โรงแรมเมืองสตูล", province: "สตูล", area: "อ.เมือง", type: "โรงแรม", price: 650, checkin: "14:00", checkout: "12:00" },
+  { name: "บ้านพักริมหาดเกาะหลีเป๊ะ", province: "สตูล", area: "เกาะหลีเป๊ะ", type: "โฮมสเตย์", price: 1200, checkin: "13:00", checkout: "11:00" },
+  { name: "โฮสเทลย่านตลาดกลางปัตตานี", province: "ปัตตานี", area: "อ.เมือง", type: "โฮสเทล", price: 450, checkin: "ตลอด 24 ชม.", checkout: "12:00" },
+  { name: "บ้านพักเชิงทะเลยะหริ่ง", province: "ปัตตานี", area: "ยะหริ่ง", type: "โฮมสเตย์", price: 550, checkin: "13:00", checkout: "11:00" },
+  { name: "โฮมสเตย์ริมแม่น้ำบางนรา", province: "นราธิวาส", area: "อ.เมือง", type: "โฮมสเตย์", price: 650, checkin: "13:00", checkout: "11:00" },
+  { name: "โรงแรมย่านสุไหงโก-ลก", province: "นราธิวาส", area: "อ.สุไหงโก-ลก", type: "โรงแรม", price: 750, checkin: "14:00", checkout: "12:00" },
+];
+
+const routes = [
+  { from: "กรุงเทพฯ", to: "กระบี่", type: "รถบัส", price: 850 },
+  { from: "กรุงเทพฯ", to: "กระบี่", type: "เครื่องบิน", price: 1600 },
+  { from: "หาดใหญ่", to: "กระบี่", type: "รถตู้", price: 350 },
+  { from: "กรุงเทพฯ", to: "ชุมพร", type: "รถบัส", price: 550 },
+  { from: "กรุงเทพฯ", to: "ชุมพร", type: "เครื่องบิน", price: 1200 },
+  { from: "สุราษฎร์ธานี", to: "ชุมพร", type: "รถตู้", price: 200 },
+  { from: "กรุงเทพฯ", to: "ตรัง", type: "รถบัส", price: 750 },
+  { from: "กรุงเทพฯ", to: "ตรัง", type: "เครื่องบิน", price: 1500 },
+  { from: "หาดใหญ่", to: "ตรัง", type: "รถตู้", price: 300 },
+  { from: "กรุงเทพฯ", to: "นครศรีธรรมราช", type: "รถบัส", price: 800 },
+  { from: "กรุงเทพฯ", to: "นครศรีธรรมราช", type: "เครื่องบิน", price: 1400 },
+  { from: "หาดใหญ่", to: "นครศรีธรรมราช", type: "รถตู้", price: 150 },
+  { from: "กรุงเทพฯ", to: "นราธิวาส", type: "รถบัส", price: 950 },
+  { from: "กรุงเทพฯ", to: "นราธิวาส", type: "เครื่องบิน", price: 1800 },
+  { from: "หาดใหญ่", to: "นราธิวาส", type: "รถตู้", price: 150 },
+  { from: "กรุงเทพฯ", to: "ปัตตานี", type: "รถบัส", price: 900 },
+  { from: "กรุงเทพฯ", to: "ปัตตานี", type: "เครื่องบิน", price: 1700 },
+  { from: "หาดใหญ่", to: "ปัตตานี", type: "รถตู้", price: 100 },
+  { from: "กรุงเทพฯ", to: "พังงา", type: "รถบัส", price: 800 },
+  { from: "กรุงเทพฯ", to: "พังงา", type: "เครื่องบิน", price: 1500 },
+  { from: "ภูเก็ต", to: "พังงา", type: "รถตู้", price: 150 },
+  { from: "กรุงเทพฯ", to: "พัทลุง", type: "รถบัส", price: 750 },
+  { from: "กรุงเทพฯ", to: "พัทลุง", type: "รถไฟ", price: 500 },
+  { from: "หาดใหญ่", to: "พัทลุง", type: "รถตู้", price: 100 },
+  { from: "กรุงเทพฯ", to: "ภูเก็ต", type: "รถบัส", price: 900 },
+  { from: "กรุงเทพฯ", to: "ภูเก็ต", type: "เครื่องบิน", price: 1500 },
+  { from: "สุราษฎร์ธานี", to: "ภูเก็ต", type: "รถตู้", price: 200 },
+  { from: "กรุงเทพฯ", to: "ระนอง", type: "รถบัส", price: 750 },
+  { from: "กรุงเทพฯ", to: "ระนอง", type: "เครื่องบิน", price: 1400 },
+  { from: "ชุมพร", to: "ระนอง", type: "รถตู้", price: 150 },
+  { from: "กรุงเทพฯ", to: "สงขลา", type: "รถบัส", price: 850 },
+  { from: "กรุงเทพฯ", to: "สงขลา", type: "เครื่องบิน (ลงหาดใหญ่)", price: 1800 },
+  { from: "นครศรีธรรมราช", to: "สงขลา", type: "รถตู้", price: 150 },
+  { from: "กรุงเทพฯ", to: "สตูล", type: "รถบัส", price: 950 },
+  { from: "หาดใหญ่", to: "สตูล", type: "รถตู้", price: 250 },
+  { from: "ภูเก็ต", to: "สตูล", type: "รถตู้", price: 350 },
+  { from: "กรุงเทพฯ", to: "สุราษฎร์ธานี", type: "รถบัส", price: 600 },
+  { from: "กรุงเทพฯ", to: "สุราษฎร์ธานี", type: "เครื่องบิน", price: 1200 },
+  { from: "ดอนสัก", to: "สุราษฎร์ธานี", type: "เรือเร็ว (ไปเกาะสมุย)", price: 250 },
+  { from: "กรุงเทพฯ", to: "ยะลา", type: "รถบัส", price: 900 },
+  { from: "หาดใหญ่", to: "ยะลา", type: "รถตู้", price: 120 },
+  { from: "ปัตตานี", to: "ยะลา", type: "รถตู้", price: 100 },
 ];
 
 const places = [
-  { name: "กระบี่", spots: ["อ่าวไร่เลย์", "เกาะพีพี", "ถ้ำพระนาง", "หาดอ่าวนาง", "เกาะฮ่องอิสลานด์", "เกาะปอดะ", "ธารโบกขรณี"] },
-  { name: "ชุมพร", spots: ["หาดทุ่งวัวแล่น", "เกาะลางกากาว", "น้ำตกเหวน้ำเย็น", "อุทยานแห่งชาติหมู่เกาะชุมพร", "อนุสาวรีย์พระยาชุมพร"] },
-  { name: "ตรัง", spots: ["เกาะมุก (ถ้ำมรกต)", "สะพานท่าแหลม", "เกาะกระดาน", "เกาะรอก", "หาดปากเมนง", "ถ้ำเล"] },
-  { name: "นครศรีธรรมราช", spots: ["วัดพระมหาธาตุวรมหาวิหาร", "อุทยานแห่งชาติเขาหลวง", "หาดขนอม", "อุทยานแห่งชาติหาดขนอม-หมู่เกาะทะเลใต้"] },
-  { name: "นราธิวาส", spots: ["หาดนราธิวาส", "มัสยิดจามียาอิสลามีเยาะ", "ตลาดท่าเรือปลายทางบ้านตากใบ", "ตลาดชายแดนสุไหงโก-ลก"] },
-  { name: "ปัตตานี", spots: ["มัสยิดกรือเซะ", "หาดตานี"] },
-  { name: "พังงา", spots: ["อ่าวพังงา", "เกาะเจมส์บอนด์ (เขาพิงกัน)", "หมู่เกาะสิมิลัน", "เกาะตะชั่ว", "หมู่เกาะสุริน", "เกาะยาว", "อุทยานแห่งชาติศรีพังงา"] },
-  { name: "พัทลุง", spots: ["ทะเลน้อย", "เขาอกยาย", "วัดวังเขียว", "อุทยานแห่งชาติเขาปู่-เขาย่า"] },
-  { name: "ภูเก็ต", spots: ["หาดป่าตอง", "หาดกะตะ", "หาดกะรน", "หาดในหาน", "พระใหญ่เมืองภูเก็ต", "วัดฉลอง", "วัดพระทอง", "เมืองเก่าภูเก็ต", "จุดชมวิวเขารัง"] },
-  { name: "ระนอง", spots: ["บ่อน้ำพุร้อนระนอง", "เกาะกำ", "หาดแหลมงอบ"] },
-  { name: "สงขลา", spots: ["หาดสมิหลา", "แหลมสมิหลา (รูปปั้นนางเงือก)", "เกาะยอ", "ทะเลสาบน้ำจืดสงขลา", "สระแก้ว", "สวนสัตว์กาญจนาภิเษก", "ถนนนครินทร์", "เมืองเก่าสงขลา"] },
-  { name: "สตูล", spots: ["เกาะหลีเป๊ะ", "หมู่เกาะอาดัง-ราวี", "เกาะตะรุเตา", "เกาะไข่", "อุทยานแห่งชาติตะรุเตา"] },
-  { name: "สุราษฎร์ธานี", spots: ["เกาะสมุย", "หาดเฉวง", "หาดละไม", "หินตาหินยา", "เกาะพะงัน", "เกาะเต่า", "เกาะนางยวน", "อุทยานแห่งชาติหมู่เกาะอ่างทอง", "วัดพระบรมธาตุไชยา"] },
-  { name: "ยะลา", spots: ["บึงหยงหลำ", "มัสยิดกลางจังหวัดยะลา", "ถ้ำลับแล", "เมืองเบตง", "หอนาฬิกาเบตง"] },
+  {
+    name: "กระบี่",
+    spots: [
+      { name: "อ่าวไร่เลย์", hours: "ทุกวัน 06:00–18:00", fee: 100 },
+      { name: "เกาะพีพี", hours: "ทุกวัน 08:00–17:00", fee: 200 },
+      { name: "ถ้ำพระนาง", hours: "ทุกวัน 08:00–17:00", fee: 300 },
+      { name: "หาดอ่าวนาง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เกาะฮ่องอิสลานด์", hours: "ทุกวัน 08:00–16:00", fee: 300 },
+      { name: "เกาะปอดะ", hours: "ทุกวัน 08:00–16:00", fee: 300 },
+      { name: "ธารโบกขรณี", hours: "ทุกวัน 08:00–17:00", fee: 100 },
+      { name: "สระน้ำมรกต", hours: "ทุกวัน 08:00–17:00", fee: 200 },
+      { name: "บ่อน้ำพุร้อนคลองถ้ำ", hours: "ทุกวัน 08:00–18:00", fee: 0 },
+      { name: "อุทยานแห่งชาติเขาพนมเบงจา", hours: "ทุกวัน 08:00–16:00", fee: 100 },
+      { name: "ถ้ำผีแม่", hours: "ทุกวัน 08:00–17:00", fee: 20 },
+      { name: "หาดคลองม่วง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+    ],
+  },
+  {
+    name: "ชุมพร",
+    spots: [
+      { name: "หาดทุ่งวัวแล่น", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เกาะลางกากาว", hours: "ทุกวัน 08:00–17:00", fee: 200 },
+      { name: "น้ำตกเหวน้ำเย็น", hours: "ทุกวัน 08:00–16:30", fee: 100 },
+      { name: "อุทยานแห่งชาติหมู่เกาะชุมพร", hours: "ทุกวัน 08:00–17:00", fee: 200 },
+      { name: "อนุสาวรีย์พระยาชุมพร", hours: "ทุกวัน 08:30–16:30", fee: 0 },
+      { name: "เกาะมาด", hours: "ทุกวัน 08:00–16:00", fee: 200 },
+      { name: "หาดไร่เสมา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+    ],
+  },
+  {
+    name: "ตรัง",
+    spots: [
+      { name: "เกาะมุก (ถ้ำมรกต)", hours: "ทุกวัน 08:00–17:00", fee: 300 },
+      { name: "สะพานท่าแหลม", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เกาะกระดาน", hours: "ทุกวัน 08:00–16:00", fee: 300 },
+      { name: "เกาะรอก", hours: "ทุกวัน 08:00–16:00", fee: 200 },
+      { name: "หาดปากเมนง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "ถ้ำเล", hours: "ทุกวัน 08:00–16:30", fee: 0 },
+      { name: "เกาะเจ้าใน-เจ้าไม้", hours: "ทุกวัน 08:00–16:00", fee: 200 },
+      { name: "หาดยาว", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "ย่านเมืองเก่ากันตัง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+    ],
+  },
+  {
+    name: "นครศรีธรรมราช",
+    spots: [
+      { name: "วัดพระมหาธาตุวรมหาวิหาร", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+      { name: "อุทยานแห่งชาติเขาหลวง", hours: "ทุกวัน 08:00–16:00", fee: 100 },
+      { name: "หาดขนอม", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "อุทยานแห่งชาติหาดขนอม-หมู่เกาะทะเลใต้", hours: "ทุกวัน 08:00–17:00", fee: 100 },
+      { name: "น้ำตกกโรง", hours: "ทุกวัน 08:00–16:00", fee: 100 },
+      { name: "เกาะมะพลับ", hours: "ทุกวัน 08:00–17:00", fee: 100 },
+      { name: "หาดปากพนัง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "สวนสัตว์นครศรีธรรมราช", hours: "ทุกวัน 08:00–18:00", fee: 50 },
+    ],
+  },
+  {
+    name: "นราธิวาส",
+    spots: [
+      { name: "หาดนราธิวาส", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "มัสยิดจามียาอิสลามีเยาะ", hours: "ทุกวัน 06:00–18:00", fee: 0 },
+      { name: "ตลาดท่าเรือปลายทางบ้านตากใบ", hours: "ทุกวัน 06:00–12:00", fee: 0 },
+      { name: "ตลาดชายแดนสุไหงโก-ลก", hours: "ทุกวัน 06:00–18:00", fee: 0 },
+      { name: "แหลมตาเนาะปูโย", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+    ],
+  },
+  {
+    name: "ปัตตานี",
+    spots: [
+      { name: "มัสยิดกรือเซะ", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+      { name: "หาดตานี", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดบาหมา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "ย่านเมืองเก่ายะหริ่ง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+    ],
+  },
+  {
+    name: "พังงา",
+    spots: [
+      { name: "อ่าวพังงา", hours: "ทุกวัน 08:00–17:00", fee: 300 },
+      { name: "เกาะเจมส์บอนด์ (เขาพิงกัน)", hours: "ทุกวัน 08:00–16:30", fee: 300 },
+      { name: "หมู่เกาะสิมิลัน", hours: "ต.ค.–พ.ค. 08:00–16:00", fee: 500 },
+      { name: "เกาะตะชั่ว", hours: "ต.ค.–พ.ค. 08:00–16:00", fee: 300 },
+      { name: "หมู่เกาะสุริน", hours: "พ.ย.–เม.ย. 08:00–16:00", fee: 500 },
+      { name: "เกาะยาว", hours: "ทุกวัน 08:00–17:00", fee: 150 },
+      { name: "อุทยานแห่งชาติศรีพังงา", hours: "ทุกวัน 08:00–17:00", fee: 100 },
+      { name: "สะพานสารสิน", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+    ],
+  },
+  {
+    name: "พัทลุง",
+    spots: [
+      { name: "ทะเลน้อย", hours: "ทุกวัน 08:00–17:00", fee: 100 },
+      { name: "เขาอกยาย", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+      { name: "วัดวังเขียว", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+      { name: "อุทยานแห่งชาติเขาปู่-เขาย่า", hours: "ทุกวัน 08:00–17:00", fee: 100 },
+      { name: "เขาบรรทัด", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+    ],
+  },
+  {
+    name: "ภูเก็ต",
+    spots: [
+      { name: "หาดป่าตอง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดกะตะ", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดกะรน", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดในหาน", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "พระใหญ่เมืองภูเก็ต", hours: "ทุกวัน 06:00–19:00", fee: 0 },
+      { name: "วัดฉลอง", hours: "ทุกวัน 08:00–17:30", fee: 0 },
+      { name: "วัดพระทอง", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+      { name: "เมืองเก่าภูเก็ต", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "จุดชมวิวเขารัง", hours: "ทุกวัน 08:00–19:00", fee: 0 },
+      { name: "หาดสุริน", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดบางเทา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดราไวย์", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "แหลมพรหมเทพ", hours: "ทุกวัน 06:00–19:00", fee: 0 },
+    ],
+  },
+  {
+    name: "ระนอง",
+    spots: [
+      { name: "บ่อน้ำพุร้อนระนอง", hours: "ทุกวัน 08:00–18:00", fee: 0 },
+      { name: "เกาะกำ", hours: "ทุกวัน 08:00–17:00", fee: 150 },
+      { name: "หาดแหลมงอบ", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "ย่านเมืองเก่าระนอง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "อุทยานแห่งชาติหมู่เกาะลำปี", hours: "ทุกวัน 08:00–17:00", fee: 100 },
+    ],
+  },
+  {
+    name: "สงขลา",
+    spots: [
+      { name: "หาดสมิหลา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "แหลมสมิหลา (รูปปั้นนางเงือก)", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เกาะยอ", hours: "ทุกวัน 08:00–17:00", fee: 60 },
+      { name: "ทะเลสาบน้ำจืดสงขลา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "สระแก้ว", hours: "ทุกวัน 06:00–19:00", fee: 0 },
+      { name: "สวนสัตว์กาญจนาภิเษก", hours: "ทุกวัน 08:00–18:00", fee: 100 },
+      { name: "ถนนนครินทร์", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เมืองเก่าสงขลา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เขาตังกวย", hours: "ทุกวัน 08:30–18:00", fee: 30 },
+      { name: "ตลาดกิ่งเหนือ", hours: "ทุกวัน 05:00–13:00", fee: 0 },
+      { name: "เขาแดง", hours: "ทุกวัน 08:00–18:00", fee: 0 },
+    ],
+  },
+  {
+    name: "สตูล",
+    spots: [
+      { name: "เกาะหลีเป๊ะ", hours: "พ.ย.–เม.ย. 08:00–17:00", fee: 200 },
+      { name: "หมู่เกาะอาดัง-ราวี", hours: "พ.ย.–เม.ย. 08:00–17:00", fee: 200 },
+      { name: "เกาะตะรุเตา", hours: "พ.ย.–เม.ย. 08:00–17:00", fee: 200 },
+      { name: "เกาะไข่", hours: "พ.ย.–เม.ย. 08:00–17:00", fee: 200 },
+      { name: "อุทยานแห่งชาติตะรุเตา", hours: "ทุกวัน 08:00–17:00", fee: 200 },
+      { name: "เกาะบุโลน", hours: "พ.ย.–เม.ย. 08:00–17:00", fee: 200 },
+      { name: "หาดปากบารา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+    ],
+  },
+  {
+    name: "สุราษฎร์ธานี",
+    spots: [
+      { name: "เกาะสมุย", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดเฉวง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หาดละไม", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หินตาหินยา", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เกาะพะงัน", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เกาะเต่า", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "เกาะนางยวน", hours: "ทุกวัน 08:00–17:00", fee: 150 },
+      { name: "อุทยานแห่งชาติหมู่เกาะอ่างทอง", hours: "ทุกวัน 08:00–17:00", fee: 300 },
+      { name: "วัดพระบรมธาตุไชยา", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+      { name: "น้ำตกนาเมือง", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+    ],
+  },
+  {
+    name: "ยะลา",
+    spots: [
+      { name: "บึงหยงหลำ", hours: "ทุกวัน 08:00–18:00", fee: 20 },
+      { name: "มัสยิดกลางจังหวัดยะลา", hours: "ทุกวัน 06:00–18:00", fee: 0 },
+      { name: "ถ้ำลับแล", hours: "ทุกวัน 08:00–17:00", fee: 0 },
+      { name: "เมืองเบตง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "หอนาฬิกาเบตง", hours: "ทุกวัน ตลอด 24 ชม.", fee: 0 },
+      { name: "สวนดอกไม้เมืองเบตง", hours: "ทุกวัน 08:00–18:00", fee: 0 },
+    ],
+  },
 ];
+
+function feeText(fee) {
+  return fee ? `ประมาณ ${fee.toLocaleString("th-TH")} บาท` : "ฟรี";
+}
+
+function placeTableHtml(provinceName) {
+  const province = places.find((p) => p.name === provinceName);
+  if (!province) return `<table><tr><td>ยังไม่มีข้อมูลสถานที่ในจังหวัดนี้</td></tr></table>`;
+  let rows = "";
+  for (const spot of province.spots) {
+    rows += `<tr>
+      <td><a href="https://www.google.com/search?q=${encodeURIComponent(spot.name)}" target="_blank" rel="noopener">${spot.name}</a></td>
+      <td>${spot.hours}</td>
+      <td>${feeText(spot.fee)}</td>
+    </tr>`;
+  }
+  return `<table>
+    <thead><tr><th>สถานที่</th><th>เวลาเปิด-ปิด</th><th>ค่าบริการ</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderPlaces() {
+  const province = provinceBox.value;
+  if (province === "") {
+    placeTitle.hidden = true;
+    placeBox.hidden = true;
+    return;
+  }
+  placeTitle.textContent = `สถานที่ท่องเที่ยวในจังหวัด${province}`;
+  placeBox.innerHTML = placeTableHtml(province);
+  placeTitle.hidden = false;
+  placeBox.hidden = false;
+}
+
+function stayTableHtml(provinceName) {
+  let rows = "";
+  let found = false;
+  for (const stay of stays) {
+    if (stay.province !== provinceName) continue;
+    found = true;
+    rows += `<tr>
+      <td>${stay.name}</td>
+      <td>${stay.area}</td>
+      <td>${stay.checkin}</td>
+      <td>${stay.checkout}</td>
+      <td>ประมาณ ${stay.price.toLocaleString("th-TH")} บาท/คืน</td>
+    </tr>`;
+  }
+  if (!found) return `<table><tr><td>ยังไม่มีที่พักในจังหวัดนี้</td></tr></table>`;
+  return `<table>
+    <thead><tr><th>ที่พัก</th><th>พื้นที่</th><th>เช็คอิน</th><th>เช็คเอาท์</th><th>ราคา</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderStays() {
+  const province = provinceBox.value;
+  if (province === "") {
+    stayTitle.hidden = true;
+    stayBox.hidden = true;
+    return;
+  }
+  stayTitle.textContent = `ที่พักในจังหวัด${province}`;
+  stayBox.innerHTML = stayTableHtml(province);
+  stayTitle.hidden = false;
+  stayBox.hidden = false;
+}
+
+function routeTableHtml(provinceName) {
+  let rows = "";
+  let found = false;
+  for (const route of routes) {
+    if (route.to !== provinceName) continue;
+    found = true;
+    rows += `<tr>
+      <td>${route.from}</td>
+      <td>${route.to}</td>
+      <td>${route.type}</td>
+      <td>ประมาณ ${route.price.toLocaleString("th-TH")} บาท/คน</td>
+    </tr>`;
+  }
+  if (!found) return `<table><tr><td>ยังไม่มีข้อมูลเส้นทางมายังจังหวัดนี้</td></tr></table>`;
+  return `<table>
+    <thead><tr><th>จาก</th><th>ถึง</th><th>ด้วย</th><th>ค่าโดยสาร</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderRoutes() {
+  const province = provinceBox.value;
+  if (province === "") {
+    routeTitle.hidden = true;
+    routeBox.hidden = true;
+    return;
+  }
+  routeTitle.textContent = `ค่าเดินทางมายังจังหวัด${province}`;
+  routeBox.innerHTML = routeTableHtml(province);
+  routeTitle.hidden = false;
+  routeBox.hidden = false;
+}
 
 const tripForm = document.getElementById("tripForm");
 const nameBox = document.getElementById("tripName");
@@ -226,6 +590,7 @@ function loadTrips() {
       trips.length = 0;
       trips.push(...data);
       trips.sort((a, b) => a.price - b.price);
+      updateDayOptions();
       show();
     })
     .catch(() => {
@@ -233,10 +598,43 @@ function loadTrips() {
     });
 }
 
+function suggestHtml(list) {
+  let html = "";
+  let count = 0;
+  for (const trip of list) {
+    count++;
+    const spotText = (trip.spots || [])
+      .map((spot) => `<a href="https://www.google.com/search?q=${encodeURIComponent(spot)}" target="_blank" rel="noopener">${spot}</a>`)
+      .join(", ");
+    html += `<div class="card" style="animation-delay: ${(count - 1) * 70}ms">
+      <h3>${trip.name} · ${trip.province}</h3>
+      <p class="price">ประมาณ ${trip.price.toLocaleString("th-TH")} บาท/คน · ${daysText(trip.days)}</p>
+      <p class="spots">สถานที่: ${spotText === "" ? "ยังไม่ระบุ" : spotText}</p>
+      <div class="btns">
+        <button class="detail-btn" onclick="toggleDetail(this)">ดูรายละเอียด</button>
+      </div>
+      <div class="detail">${detailHtml(trip)}</div>
+    </div>`;
+  }
+  return html;
+}
+
+function loadSuggest() {
+  fetch("/api/tripmate/suggest")
+    .then((res) => res.json())
+    .then((data) => {
+      suggestTitle.hidden = false;
+      suggestBox.hidden = false;
+      suggestBox.innerHTML = suggestHtml(data);
+    })
+    .catch(() => {});
+}
+
 cancelBtn.addEventListener("click", resetForm);
 
 show();
 loadTrips();
+loadSuggest();
 
 const themeBtn = document.getElementById("themeBtn");
 themeBtn.addEventListener("click", () => {

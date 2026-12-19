@@ -7,15 +7,24 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="hero">
-    <h1>เที่ยวภาคใต้ตามงบ</h1>
+  <nav class="nav">
+    <span class="nav-logo">เที่ยวภาคใต้ตามงบ</span>
+    <div class="nav-links">
+      <a href="#search">ค้นหาทริป</a>
+      <a href="#suggest">ทริปแนะนำ</a>
+      <a href="#add">เพิ่มทริป</a>
+    </div>
     <button id="themeBtn" class="theme-btn">โหมดกลางคืน</button>
-  </div>
-  <h2>เลือกจังหวัด ใส่งบและจำนวนวัน แล้วกดค้นหา</h2>
+  </nav>
+  <section class="hero">
+    <h1>เที่ยวภาคใต้ตามงบ</h1>
+    <p class="hero-sub">เลือกจังหวัด ระบุว่าจะไปกี่วัน หรือใส่แค่งบ แล้วกดค้นหา</p>
+    <p class="hero-links"><a href="#search">เริ่มวางแผนทริปของคุณ ›</a></p>
+  </section>
 
-  <div class="budget">
+  <div class="budget" id="search">
     <select id="province">
-      <option value="">— เลือกจังหวัด —</option>
+      <option value="">— ทุกจังหวัด —</option>
       <option>กระบี่</option>
       <option>ชุมพร</option>
       <option>ตรัง</option>
@@ -32,12 +41,27 @@
       <option>ยะลา</option>
     </select>
     <input id="budget" type="number" placeholder="งบของคุณ (บาท)" min="0">
-    <input id="days" type="number" placeholder="จำนวนวันที่มี (ว่างได้)" min="0">
+    <input id="days" type="number" list="dayList" placeholder="ระบุจำนวนวันที่จะไป (ว่างได้)" min="1">
+    <datalist id="dayList"></datalist>
     <button id="searchBtn">ค้นหา</button>
   </div>
   <p id="result"></p>
 
-  <h2>เพิ่ม / แก้ไขทริป</h2>
+  <h2 id="placeTitle" hidden></h2>
+  <div id="placeBox" hidden></div>
+
+  <h2 id="stayTitle" hidden></h2>
+  <div id="stayBox" hidden></div>
+
+  <h2 id="routeTitle" hidden></h2>
+  <div id="routeBox" hidden></div>
+
+  <div id="suggest">
+    <h2 id="suggestTitle" hidden>ทริปแนะนำ</h2>
+    <div id="suggestBox" hidden></div>
+  </div>
+
+  <h2 id="add">เพิ่ม / แก้ไขทริป</h2>
   <form id="tripForm" class="trip-form">
     <input id="tripName" placeholder="ชื่อทริป เช่น ไปตลาดเช้าหาดใหญ่" required>
     <select id="tripProvince" required>
