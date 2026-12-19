@@ -740,7 +740,7 @@ function renderDest() {
         <ul class="dest-hl">${chips}</ul>
         <div class="dest-foot">
           <span class="dest-count">${spotCount(d.province)} แห่งน่าไปในจังหวัดนี้</span>
-          <button class="dest-btn" type="button" data-province="${d.province}">วางแผนทริปนี้</button>
+          <button class="dest-btn" type="button" data-province="${d.province}">ดูรายละเอียด</button>
         </div>
       </div>
     </article>`;
